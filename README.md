@@ -1,3 +1,4 @@
+NOTE: **This project was built with the help of [Cursor](https://cursor.sh) - The AI-powered code editor that accelerates development**
 # 🎯 AI-Powered Academic Integrity Platform
 
 > **Advanced Computer Vision & Machine Learning Solution for Educational Institutions**
