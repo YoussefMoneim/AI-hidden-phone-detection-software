@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Camera Detection - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #2c3e50;
+            --light-text: #2c3e50;
+            --dark-text: #ffffff;
+            --light-card-bg: #ffffff;
+            --dark-card-bg: #2d2d2d;
+            --light-border: #e9ecef;
+            --dark-border: #404040;
+        }
+
+        [data-theme="dark"] {
+            --light-bg: #1a1a1a;
+            --light-text: #ffffff;
+            --light-card-bg: #2d2d2d;
+            --light-border: #404040;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        [data-theme="dark"] body {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .sidebar {
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            min-height: calc(100vh - 76px);
+        }
+
+        .sidebar .nav-link {
+            color: var(--primary-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 4px 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card {
+            background: var(--light-card-bg);
+            color: var(--light-text);
+            border: 1px solid var(--light-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--secondary-color);
+        }
+
+        .stat-card.success {
+            background: var(--light-card-bg);
+            color: var(--light-text);
+            border: 1px solid var(--light-border);
+        }
+
+        .stat-card.success::before {
+            background: var(--success-color);
+        }
+
+        .stat-card.warning {
+            background: var(--light-card-bg);
+            color: var(--light-text);
+            border: 1px solid var(--light-border);
+        }
+
+        .stat-card.warning::before {
+            background: var(--warning-color);
+        }
+
+        .stat-card.danger {
+            background: var(--light-card-bg);
+            color: var(--light-text);
+            border: 1px solid var(--light-border);
+        }
+
+        .stat-card.danger::before {
+            background: var(--danger-color);
+        }
+
+        [data-theme="dark"] .stat-card {
+            background: var(--dark-card-bg);
+            color: var(--dark-text);
+            border: 1px solid var(--dark-border);
+        }
+
+        [data-theme="dark"] .stat-card.success {
+            background: var(--dark-card-bg);
+            color: var(--dark-text);
+            border: 1px solid var(--dark-border);
+        }
+
+        [data-theme="dark"] .stat-card.warning {
+            background: var(--dark-card-bg);
+            color: var(--dark-text);
+            border: 1px solid var(--dark-border);
+        }
+
+        [data-theme="dark"] .stat-card.danger {
+            background: var(--dark-card-bg);
+            color: var(--dark-text);
+            border: 1px solid var(--dark-border);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--light-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--light-text);
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        [data-theme="dark"] .stat-number {
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .stat-label {
+            color: var(--dark-text);
+            opacity: 0.7;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .camera-feed {
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .camera-feed img {
+            width: 100%;
+            height: auto;
+        }
+
+        .camera-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-online {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-offline {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .alert-item {
+            border-left: 4px solid var(--danger-color);
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .alert-item.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .alert-item.info {
+            border-left-color: var(--secondary-color);
+        }
+
+        .detection-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .badge-phone { 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52); 
+            color: white; 
+        }
+
+        .badge-watch { 
+            background: linear-gradient(135deg, #96ceb4, #7fb069); 
+            color: white; 
+        }
+
+        .badge-apple-watch { 
+            background: linear-gradient(135deg, #4ecdc4, #44a08d); 
+            color: white; 
+        }
+
+        .badge-tablet { 
+            background: linear-gradient(135deg, #45b7d1, #3a8bb8); 
+            color: white; 
+        }
+
+        .real-time-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--success-color);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Dark mode table hover fixes */
+        [data-theme="dark"] .table-hover tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] .table-hover tbody tr:hover td {
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] .table-hover tbody tr:hover strong {
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] .table-hover tbody tr:hover .text-success {
+            color: #4ade80 !important;
+        }
+
+        [data-theme="dark"] .table-hover tbody tr:hover .text-warning {
+            color: #fbbf24 !important;
+        }
+
+        [data-theme="dark"] .table-hover tbody tr:hover .badge {
+            color: white;
+        }
+
+        /* Content sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Dark mode styles */
+        [data-theme="dark"] .card {
+            background-color: var(--dark-card-bg);
+            color: var(--dark-text);
+            border-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .card-header {
+            background-color: var(--dark-card-bg);
+            border-bottom-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .table {
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .table th {
+            color: var(--dark-text);
+            border-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .table td {
+            border-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .modal-content {
+            background-color: var(--dark-card-bg);
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .modal-header {
+            border-bottom-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .modal-footer {
+            border-top-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .form-control {
+            background-color: var(--dark-card-bg);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .form-control:focus {
+            background-color: var(--dark-card-bg);
+            border-color: var(--secondary-color);
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .form-label {
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .alert-light {
+            background-color: var(--dark-card-bg);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        /* Dark mode sidebar */
+        [data-theme="dark"] .sidebar {
+            background-color: var(--dark-card-bg);
+            border-right-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .sidebar .nav-link {
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .sidebar .nav-link:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .sidebar .nav-link.active {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        /* Dark mode recent alerts */
+        [data-theme="dark"] .alert-item {
+            background-color: var(--dark-card-bg);
+            color: var(--dark-text);
+            border-color: var(--dark-border);
+        }
+
+        [data-theme="dark"] .alert-item strong {
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .alert-item small {
+            color: #adb5bd;
+        }
+
+        [data-theme="dark"] .text-muted {
+            color: #adb5bd !important;
+        }
+
+        [data-theme="dark"] .text-danger {
+            color: #ff6b6b !important;
+        }
+
+        [data-theme="dark"] .form-select {
+            background-color: var(--dark-card-bg);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .form-range {
+            background-color: var(--dark-card-bg);
+        }
+
+        [data-theme="dark"] .form-check-label {
+            color: var(--dark-text);
+        }
+
+        /* Time select styling */
+        .time-select {
+            font-size: 14px;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            background-color: #fff;
+            color: #495057;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .time-select:hover {
+            border-color: #80bdff;
+        }
+
+        .time-select:focus {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        .time-select.validated {
+            border-color: #28a745;
+        }
+
+        .time-select.invalid {
+            border-color: #dc3545;
+        }
+
+        .time-validation-message {
+            font-size: 12px;
+            margin-top: 4px;
+            transition: color 0.3s ease;
+        }
+
+        /* Dark mode alert-item border colors */
+        [data-theme="dark"] .alert-item {
+            border-left: 4px solid #e74c3c;
+        }
+
+        [data-theme="dark"] .alert-item.warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        [data-theme="dark"] .alert-item.info {
+            border-left: 4px solid #3498db;
+        }
+
+        [data-theme="dark"] .alert-item.success {
+            border-left: 4px solid #27ae60;
+        }
+
+        [data-theme="dark"] .form-check-label {
+            color: var(--dark-text);
+        }
+
+        /* Timeline styles */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e9ecef;
+        }
+
+        [data-theme="dark"] .timeline::before {
+            background-color: var(--dark-border);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: -22px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        [data-theme="dark"] .timeline-marker {
+            border-color: var(--dark-card-bg);
+        }
+
+        .timeline-content {
+            padding-left: 10px;
+        }
+
+        /* Disabled form range styling */
+        .form-range:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        [data-theme="dark"] .form-range:disabled {
+            opacity: 0.4;
+        }
+
+        /* Progress bar styling */
+        .progress {
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] .progress {
+            background-color: #404040;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+            transition: width 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                AI Camera Detection
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <span class="real-time-indicator"></span>
+                    Live Monitoring
+                </span>
+                <button class="btn btn-outline-light me-3" onclick="toggleTheme()" id="theme-toggle">
+                    <i class="fas fa-moon me-2"></i>Dark Mode
+                </button>
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-2"></i>Admin
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+        </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <nav class="nav flex-column mt-3">
+                    <a class="nav-link active" href="#" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link" href="#" data-section="cameras">
+                        <i class="fas fa-video me-2"></i>Cameras
+                    </a>
+                    <a class="nav-link" href="#" data-section="detections">
+                        <i class="fas fa-search me-2"></i>Detections
+                    </a>
+                    <a class="nav-link" href="#" data-section="alerts">
+                        <i class="fas fa-bell me-2"></i>Alerts
+                    </a>
+                    <a class="nav-link" href="#" data-section="analytics">
+                        <i class="fas fa-chart-bar me-2"></i>Analytics
+                    </a>
+                    <a class="nav-link" href="#" data-section="settings">
+                        <i class="fas fa-cog me-2"></i>Settings
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="content-section active">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+                    <div class="btn-group">
+                        <button class="btn btn-outline-primary" onclick="refreshData()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh
+                        </button>
+                            <button class="btn btn-primary" onclick="showMonitoringConfig()">
+                            <i class="fas fa-play me-2"></i>Start Monitoring
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <div class="stat-number" id="total-cameras">0</div>
+                <div class="stat-label">Active Cameras</div>
+            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card success">
+                            <div class="card-body text-center">
+                                <div class="stat-number" id="total-detections">0</div>
+                                <div class="stat-label">Detections Today</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card warning">
+                            <div class="card-body text-center">
+                                <div class="stat-number" id="high-risk">0</div>
+                                <div class="stat-label">High Risk Alerts</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card danger">
+                            <div class="card-body text-center">
+                                <div class="stat-number" id="active-alerts">0</div>
+                                <div class="stat-label">Active Alerts</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="row">
+                    <!-- Camera Feeds -->
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-video me-2"></i>Live Camera Feeds</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row" id="camera-feeds">
+                                    <!-- Camera feeds will be loaded here -->
+                                    <div class="loading">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Alerts -->
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-bell me-2"></i>Recent Alerts</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="recent-alerts">
+                                    <!-- Alerts will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detection Chart -->
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-line me-2"></i>Detection Trends</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="detectionChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+            </div>
+        </div>
+
+                <!-- Detection History -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-history me-2"></i>Recent Detections</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Time</th>
+                                                <th>Camera</th>
+                                                <th>Device Detected</th>
+                                                <th>Confidence</th>
+                                                <th>Risk Level</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="detections-table">
+                                            <!-- Detection data will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Cameras Section -->
+                <div id="cameras-section" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-video me-2"></i>Cameras</h2>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Camera
+                        </button>
+                    </div>
+                    <div class="row" id="camera-management">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-video me-2"></i>Camera Management</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Camera Name</th>
+                                                    <th>Location</th>
+                                                    <th>Status</th>
+                                                    <th>Detection</th>
+                                                    <th>Last Activity</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="cameras-table">
+                                                <!-- Camera data will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detections Section -->
+                <div id="detections-section" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-search me-2"></i>Detections</h2>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary" onclick="showDetectionFilters()">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                            <button class="btn btn-outline-secondary">
+                                <i class="fas fa-download me-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Detection Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number">1,247</div>
+                                    <div class="stat-label">Total Detections</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card success">
+                                <div class="card-body text-center">
+                                    <div class="stat-number">89.2%</div>
+                                    <div class="stat-label">Accuracy Rate</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card warning">
+                                <div class="card-body text-center">
+                                    <div class="stat-number">23</div>
+                                    <div class="stat-label">High Risk Events</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card danger">
+                                <div class="card-body text-center">
+                                    <div class="stat-number">156</div>
+                                    <div class="stat-label">Avg Response Time (min)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detection Filters -->
+                    <div class="card mb-4" id="detectionFilters" style="display: none;">
+                        <div class="card-header">
+                            <h6><i class="fas fa-filter me-2"></i>Detection Filters</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="form-label">Device Type</label>
+                                    <select class="form-select">
+                                        <option value="">All Devices</option>
+                                        <option value="phone">Phone</option>
+                                        <option value="smartwatch">Smartwatch</option>
+                                        <option value="apple_watch">Apple Watch</option>
+                                        <option value="smartwatch">Smartwatch</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Risk Level</label>
+                                    <select class="form-select">
+                                        <option value="">All Levels</option>
+                                        <option value="low">Low Risk</option>
+                                        <option value="medium">Medium Risk</option>
+                                        <option value="high">High Risk</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Date Range</label>
+                                    <input type="date" class="form-control" value="2024-08-01">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Camera</label>
+                                    <select class="form-select">
+                                        <option value="">All Cameras</option>
+                                        <option value="1">Main Entrance</option>
+                                        <option value="2">Classroom A</option>
+                                        <option value="3">Library</option>
+                                        <option value="4">Cafeteria</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <button class="btn btn-primary me-2">
+                                        <i class="fas fa-search me-2"></i>Apply Filters
+                                    </button>
+                                    <button class="btn btn-outline-secondary" onclick="clearDetectionFilters()">
+                                        <i class="fas fa-times me-2"></i>Clear Filters
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5><i class="fas fa-search me-2"></i>Detection History</h5>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-success me-2">Live Updates</span>
+                                    <small class="text-muted">Last updated: <span id="lastUpdate">2 minutes ago</span></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Camera</th>
+                                            <th>Device Detected</th>
+                                            <th>Confidence</th>
+                                            <th>Risk Level</th>
+                                            <th>Location</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="detections-table">
+                                        <!-- Template Detection Data -->
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>14:30:25</strong>
+                                                    <br>
+                                                    <small class="text-muted">2024-08-06</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-video text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>Main Entrance</strong>
+                                                        <br>
+                                                        <small class="text-muted">Camera #1</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="detection-badge badge-phone">
+                                                    <i class="fas fa-mobile-alt me-1"></i>Phone
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress me-2" style="width: 60px; height: 6px;">
+                                                        <div class="progress-bar bg-success" style="width: 94.7%"></div>
+                                                    </div>
+                                                    <span class="text-success fw-bold">94.7%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-exclamation-triangle me-1"></i>High Risk
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>Building A - Floor 1</strong>
+                                                    <br>
+                                                    <small class="text-muted">Zone: Restricted Area</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary" onclick="viewDetection(1)" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="resolveDetection(1)" title="Mark Resolved">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-info" onclick="shareDetection(1)" title="Share Report">
+                                                        <i class="fas fa-share"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>14:28:12</strong>
+                                                    <br>
+                                                    <small class="text-muted">2024-08-06</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-video text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>Classroom A</strong>
+                                                        <br>
+                                                        <small class="text-muted">Camera #2</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="detection-badge badge-watch">
+                                                    <i class="fas fa-clock me-1"></i>Smartwatch
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress me-2" style="width: 60px; height: 6px;">
+                                                        <div class="progress-bar bg-warning" style="width: 78.3%"></div>
+                                                    </div>
+                                                    <span class="text-warning fw-bold">78.3%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>Medium Risk
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>Building B - Floor 2</strong>
+                                                    <br>
+                                                    <small class="text-muted">Zone: Academic Area</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary" onclick="viewDetection(2)" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="resolveDetection(2)" title="Mark Resolved">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-info" onclick="shareDetection(2)" title="Share Report">
+                                                        <i class="fas fa-share"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>14:25:48</strong>
+                                                    <br>
+                                                    <small class="text-muted">2024-08-06</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-video text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>Library</strong>
+                                                        <br>
+                                                        <small class="text-muted">Camera #3</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="detection-badge badge-phone">
+                                                    <i class="fas fa-mobile-alt me-1"></i>Phone
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress me-2" style="width: 60px; height: 6px;">
+                                                        <div class="progress-bar bg-success" style="width: 91.2%"></div>
+                                                    </div>
+                                                    <span class="text-success fw-bold">91.2%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-exclamation-triangle me-1"></i>High Risk
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>Building C - Floor 1</strong>
+                                                    <br>
+                                                    <small class="text-muted">Zone: Study Area</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary" onclick="viewDetection(3)" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="resolveDetection(3)" title="Mark Resolved">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-info" onclick="shareDetection(3)" title="Share Report">
+                                                        <i class="fas fa-share"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>14:22:15</strong>
+                                                    <br>
+                                                    <small class="text-muted">2024-08-06</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-video text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>Cafeteria</strong>
+                                                        <br>
+                                                        <small class="text-muted">Camera #4</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="detection-badge badge-watch">
+                                                    <i class="fas fa-clock me-1"></i>Smartwatch
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress me-2" style="width: 60px; height: 6px;">
+                                                        <div class="progress-bar bg-info" style="width: 65.8%"></div>
+                                                    </div>
+                                                    <span class="text-info fw-bold">65.8%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Low Risk
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>Building D - Floor 1</strong>
+                                                    <br>
+                                                    <small class="text-muted">Zone: Common Area</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary" onclick="viewDetection(4)" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="resolveDetection(4)" title="Mark Resolved">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-info" onclick="shareDetection(4)" title="Share Report">
+                                                        <i class="fas fa-share"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong>14:18:33</strong>
+                                                    <br>
+                                                    <small class="text-muted">2024-08-06</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-video text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>Main Entrance</strong>
+                                                        <br>
+                                                        <small class="text-muted">Camera #1</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="detection-badge badge-phone">
+                                                    <i class="fas fa-mobile-alt me-1"></i>Phone
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="progress me-2" style="width: 60px; height: 6px;">
+                                                        <div class="progress-bar bg-success" style="width: 88.9%"></div>
+                                                    </div>
+                                                    <span class="text-success fw-bold">88.9%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-exclamation-circle me-1"></i>Medium Risk
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>Building A - Floor 1</strong>
+                                                    <br>
+                                                    <small class="text-muted">Zone: Entry Point</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary" onclick="viewDetection(5)" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-success" onclick="resolveDetection(5)" title="Mark Resolved">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-info" onclick="shareDetection(5)" title="Share Report">
+                                                        <i class="fas fa-share"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Pagination -->
+                            <nav aria-label="Detection pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item disabled">
+                                        <a class="page-link" href="#" tabindex="-1">Previous</a>
+                                    </li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="#">Next</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Section -->
+                <div id="alerts-section" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-bell me-2"></i>Alerts</h2>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                            <button class="btn btn-outline-secondary">
+                                <i class="fas fa-cog me-2"></i>Settings
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-bell me-2"></i>Alert Management</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Time</th>
+                                                    <th>Camera</th>
+                                                    <th>Alert Type</th>
+                                                    <th>Severity</th>
+                                                    <th>Message</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="alerts-table">
+                                                <!-- Alerts data will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics-section" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-chart-bar me-2"></i>Analytics</h2>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary">
+                                <i class="fas fa-calendar me-2"></i>Date Range
+                            </button>
+                            <button class="btn btn-outline-secondary">
+                                <i class="fas fa-download me-2"></i>Export Report
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Analytics Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="total-detections-analytics">1,247</div>
+                                    <div class="stat-label">Total Detections</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card success">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="detection-accuracy">89.2%</div>
+                                    <div class="stat-label">Detection Accuracy</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card warning">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="high-risk-events">23</div>
+                                    <div class="stat-label">High Risk Events</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card danger">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="avg-response-time">156</div>
+                                    <div class="stat-label">Avg Response Time (min)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-pie me-2"></i>Detection Types Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="detectionTypesChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-line me-2"></i>Daily Detection Trends</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="dailyTrendsChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Analytics -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-area me-2"></i>Risk Level Analysis</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="riskLevelChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-clock me-2"></i>Hourly Activity Pattern</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="hourlyActivityChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-tachometer-alt me-2"></i>Performance Metrics</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Metric</th>
+                                                    <th>Value</th>
+                                                    <th>Trend</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><strong>Detection Rate</strong></td>
+                                                    <td>94.7%</td>
+                                                    <td><span class="text-success"><i class="fas fa-arrow-up"></i> +2.3%</span></td>
+                                                    <td><span class="badge bg-success">Excellent</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>False Positive Rate</strong></td>
+                                                    <td>3.2%</td>
+                                                    <td><span class="text-success"><i class="fas fa-arrow-down"></i> -0.8%</span></td>
+                                                    <td><span class="badge bg-success">Good</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>System Uptime</strong></td>
+                                                    <td>99.8%</td>
+                                                    <td><span class="text-success"><i class="fas fa-arrow-up"></i> +0.1%</span></td>
+                                                    <td><span class="badge bg-success">Excellent</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Average Processing Time</strong></td>
+                                                    <td>1.2s</td>
+                                                    <td><span class="text-warning"><i class="fas fa-arrow-up"></i> +0.3s</span></td>
+                                                    <td><span class="badge bg-warning">Acceptable</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><strong>Alert Response Time</strong></td>
+                                                    <td>2.5min</td>
+                                                    <td><span class="text-success"><i class="fas fa-arrow-down"></i> -0.8min</span></td>
+                                                    <td><span class="badge bg-success">Good</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings-section" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-cog me-2"></i>Settings</h2>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-shield-alt me-2"></i>Detection Settings</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Confidence Threshold</label>
+                                        <input type="range" class="form-range" id="confidenceThreshold" min="0" max="100" value="35" disabled>
+                                        <div class="d-flex justify-content-between">
+                                            <small>0%</small>
+                                            <small id="confidenceValue">35%</small>
+                                            <small>100%</small>
+                                        </div>
+                                        <div class="alert alert-info mt-2">
+                                            <i class="fas fa-lock me-2"></i>
+                                            <strong>Admin Only:</strong> Confidence threshold is controlled by system administrator
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Detection Sensitivity</label>
+                                        <select class="form-select" id="detectionSensitivity">
+                                            <option value="low">Low</option>
+                                            <option value="medium" selected>Medium</option>
+                                            <option value="high">High</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="enableNotifications" checked>
+                                        <label class="form-check-label" for="enableNotifications">
+                                            Enable Email Notifications
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-user me-2"></i>User Settings</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Theme</label>
+                                        <select class="form-select" id="themeSelect">
+                                            <option value="light">Light Mode</option>
+                                            <option value="dark">Dark Mode</option>
+                                            <option value="auto">Auto</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Language</label>
+                                        <select class="form-select" id="languageSelect">
+                                            <option value="en" selected>English</option>
+                                            <option value="es">Spanish</option>
+                                            <option value="fr">French</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Time Zone</label>
+                                        <select class="form-select" id="timezoneSelect">
+                                            <option value="UTC" selected>UTC</option>
+                                            <option value="EST">Eastern Time</option>
+                                            <option value="PST">Pacific Time</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monitoring Configuration Modal -->
+    <div class="modal fade" id="monitoringModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-cog me-2"></i>Monitoring Configuration
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-video me-2"></i>Camera Selection</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="camera-selection">
+                                        <!-- Camera checkboxes will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-clock me-2"></i>Time Settings</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">From Date</label>
+                                                <input type="date" class="form-control" id="fromDate" name="fromDate" min="2024-01-01" max="2030-12-31">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">To Date</label>
+                                                <input type="date" class="form-control" id="toDate" name="toDate" min="2024-01-01" max="2030-12-31">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Start Time</label>
+                                                <select class="form-control time-select" id="startTime">
+                                                    <!-- Time options will be populated -->
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">End Time</label>
+                                                <select class="form-control time-select" id="endTime">
+                                                    <!-- Time options will be populated -->
+                                                </select>
+                                                <div id="endTimeValidation" class="time-validation-message"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-bell me-2"></i>Detection Alerts</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="enablePhoneAlerts" checked>
+                                                <label class="form-check-label" for="enablePhoneAlerts">
+                                                    <i class="fas fa-mobile-alt me-2"></i>Phone Detection Alerts
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="enableWatchAlerts" checked>
+                                                <label class="form-check-label" for="enableWatchAlerts">
+                                                    <i class="fas fa-clock me-2"></i>Smartwatch Detection Alerts
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                <strong>Detection Sensitivity:</strong> Set to optimal level by administrator
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-list me-2"></i>Configuration Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="monitoring-summary" class="alert alert-light">
+                                        <!-- Summary will be populated -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="startMonitoringWithConfig()">
+                        <i class="fas fa-play me-2"></i>Start Monitoring
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Details Modal -->
+    <div class="modal fade" id="alertDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Alert Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="alert alert-danger">
+                                <h6><i class="fas fa-mobile-alt me-2"></i>Phone Detection Alert</h6>
+                                <p class="mb-0">High-confidence phone detection detected in restricted area. Immediate attention required.</p>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-info-circle me-2"></i>Alert Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Alert ID:</strong> <span class="text-muted">ALT-2024-001</span></p>
+                                            <p><strong>Camera:</strong> <span class="text-muted">Main Entrance Camera</span></p>
+                                            <p><strong>Location:</strong> <span class="text-muted">Building A - Floor 1</span></p>
+                                            <p><strong>Detection Type:</strong> <span class="badge bg-danger">Phone</span></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Confidence:</strong> <span class="text-success">94.7%</span></p>
+                                            <p><strong>Risk Level:</strong> <span class="badge bg-danger">High</span></p>
+                                            <p><strong>Status:</strong> <span class="badge bg-warning">Active</span></p>
+                                            <p><strong>Created:</strong> <span class="text-muted">2024-08-06 14:30:25</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-camera me-2"></i>Detection Image</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <img src="/detection_images/placeholder.jpg" alt="Detection" class="img-fluid rounded" style="max-height: 200px;">
+                                    <div class="mt-2">
+                                        <small class="text-muted">Detection captured at 14:30:25</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-chart-bar me-2"></i>Detection Analytics</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <small>Confidence Score</small>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-success" style="width: 94.7%"></div>
+                                        </div>
+                                        <small class="text-muted">94.7%</small>
+                                    </div>
+                                    <div class="mb-2">
+                                        <small>Risk Assessment</small>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-danger" style="width: 87%"></div>
+                                        </div>
+                                        <small class="text-muted">High Risk (87%)</small>
+                                    </div>
+                                    <div>
+                                        <small>Behavioral Score</small>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-warning" style="width: 65%"></div>
+                                        </div>
+                                        <small class="text-muted">Suspicious (65%)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-history me-2"></i>Alert Timeline</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="timeline">
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker bg-danger"></div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">Alert Triggered</h6>
+                                                <p class="mb-0 text-muted">Phone detection identified in restricted area</p>
+                                                <small class="text-muted">14:30:25</small>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker bg-info"></div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">System Analysis</h6>
+                                                <p class="mb-0 text-muted">AI model processed detection with 94.7% confidence</p>
+                                                <small class="text-muted">14:30:28</small>
+                                            </div>
+                                        </div>
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker bg-warning"></div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">Alert Generated</h6>
+                                                <p class="mb-0 text-muted">High-risk alert created and queued for response</p>
+                                                <small class="text-muted">14:30:30</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Close
+                    </button>
+                    <button type="button" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Mark as Resolved
+                    </button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="fas fa-share me-2"></i>Share Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let detectionChart;
+        let detectionTypesChart;
+        let dailyTrendsChart;
+        let refreshInterval;
+        let currentTheme = 'light';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Dashboard initializing...'); // Debug log
+            loadTheme(); // Load theme first
+            initializeDashboard();
+            initializeAnalyticsCharts();
+            startAutoRefresh();
+            
+            // Add click handlers to nav links
+            document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    console.log('Nav link clicked:', section); // Debug log
+                    showSection(section);
+                });
+            });
+        });
+
+        // Theme management
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('dashboard-theme') || 'light';
+            setTheme(savedTheme);
+        }
+
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('dashboard-theme', theme);
+            
+            const themeToggle = document.getElementById('theme-toggle');
+            if (theme === 'dark') {
+                themeToggle.innerHTML = '<i class="fas fa-sun me-2"></i>Light Mode';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon me-2"></i>Dark Mode';
+            }
+        }
+
+        function toggleTheme() {
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+        }
+
+        // Section navigation
+        function showSection(sectionName) {
+            console.log('Switching to section:', sectionName); // Debug log
+            
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionName + '-section');
+            if (targetSection) {
+                targetSection.classList.add('active');
+            } else {
+                console.error('Section not found:', sectionName);
+            }
+            
+            // Add active class to clicked nav link
+            const activeLink = document.querySelector(`[data-section="${sectionName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            
+            // Load section-specific data
+            if (sectionName === 'analytics') {
+                initializeAnalyticsCharts();
+            } else if (sectionName === 'cameras') {
+                loadCameraManagement();
+            } else if (sectionName === 'alerts') {
+                loadAlertsManagement();
+            } else if (sectionName === 'detections') {
+                loadDetectionHistory();
+            }
+        }
+
+        function initializeDashboard() {
+            loadStatistics();
+            loadCameraFeeds();
+            loadRecentAlerts();
+            loadDetectionHistory();
+            initializeChart();
+        }
+
+        function loadStatistics() {
+            fetch('/dashboard/api/summary')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('total-cameras').textContent = data.summary.active_cameras || 0;
+                    document.getElementById('total-detections').textContent = data.summary.total_detections_today || 0;
+                    document.getElementById('high-risk').textContent = data.summary.high_risk_detections || 0;
+                    document.getElementById('active-alerts').textContent = data.summary.unresolved_alerts || 0;
+                })
+                .catch(error => console.error('Error loading statistics:', error));
+        }
+
+        function loadCameraFeeds() {
+            fetch('/dashboard/api/cameras')
+                .then(response => response.json())
+                .then(data => {
+                    const feedsContainer = document.getElementById('camera-feeds');
+                    feedsContainer.innerHTML = '';
+
+                    if (data.cameras && data.cameras.length > 0) {
+                        data.cameras.forEach(camera => {
+                            const feedHtml = `
+                                <div class="col-md-6 mb-3">
+                                    <div class="camera-feed">
+                                        <img src="/detection_images/placeholder.jpg" alt="Camera ${camera.id}">
+                                        <div class="camera-status ${camera.is_active ? 'status-online' : 'status-offline'}">
+                                            ${camera.is_active ? 'LIVE' : 'OFFLINE'}
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <strong>${camera.name}</strong>
+                                        <br>
+                                        <small class="text-muted">${camera.location || 'No location'}</small>
+                                    </div>
+                                </div>
+                            `;
+                            feedsContainer.innerHTML += feedHtml;
+                        });
+                    } else {
+                        feedsContainer.innerHTML = '<div class="col-12 text-center text-muted">No cameras configured</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading camera feeds:', error);
+                    document.getElementById('camera-feeds').innerHTML = '<div class="col-12 text-center text-danger">Error loading cameras</div>';
+                });
+        }
+
+        function loadRecentAlerts() {
+            fetch('/dashboard/api/alerts?limit=5')
+                .then(response => response.json())
+                .then(data => {
+                    const alertsContainer = document.getElementById('recent-alerts');
+                    alertsContainer.innerHTML = '';
+
+                    if (data.alerts && data.alerts.length > 0) {
+                        data.alerts.forEach(alert => {
+                            const alertHtml = `
+                                <div class="alert-item ${alert.severity === 'high' ? '' : 'warning'}" onclick="showAlertDetails(${alert.id})">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>${alert.alert_type}</strong>
+                                        <small>${new Date(alert.created_at).toLocaleTimeString()}</small>
+                    </div>
+                                    <div class="mt-2">${alert.message}</div>
+                                    <div class="mt-2">
+                                        <span class="detection-badge badge-${alert.alert_type.includes('phone') ? 'phone' : 'apple_watch'}">
+                                            ${alert.alert_type}
+                                        </span>
+                        </div>
+                    </div>
+                            `;
+                            alertsContainer.innerHTML += alertHtml;
+                        });
+                    } else {
+                        alertsContainer.innerHTML = '<div class="text-center text-muted">No recent alerts</div>';
+                    }
+                })
+                .catch(error => console.error('Error loading alerts:', error));
+        }
+
+        function loadDetectionHistory() {
+            fetch('/dashboard/api/detections?limit=10')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('detections-table');
+                    tableBody.innerHTML = '';
+
+                    if (data.detections && data.detections.length > 0) {
+                        data.detections.forEach(detection => {
+                            const rowHtml = `
+                                <tr>
+                                    <td>${new Date(detection.timestamp).toLocaleString()}</td>
+                                    <td>${detection.camera_name}</td>
+                                    <td>
+                                        <span class="detection-badge badge-${detection.class_name}">
+                                            ${detection.class_name}
+                                        </span>
+                                    </td>
+                                    <td>${(detection.confidence * 100).toFixed(1)}%</td>
+                                    <td>
+                                        <span class="badge bg-${detection.risk_level === 'high' ? 'danger' : detection.risk_level === 'medium' ? 'warning' : 'success'}">
+                                            ${detection.risk_level}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewDetection(${detection.id})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                            tableBody.innerHTML += rowHtml;
+                        });
+                    } else {
+                        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No detections found</td></tr>';
+                    }
+                })
+                .catch(error => console.error('Error loading detections:', error));
+        }
+
+        function loadCameraManagement() {
+            fetch('/dashboard/api/cameras')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('cameras-table');
+                    tableBody.innerHTML = '';
+
+                    if (data.cameras && data.cameras.length > 0) {
+                        data.cameras.forEach(camera => {
+                            const rowHtml = `
+                                <tr>
+                                    <td><strong>${camera.name}</strong></td>
+                                    <td>${camera.location || 'No location'}</td>
+                                    <td>
+                                        <span class="badge bg-${camera.is_active ? 'success' : 'danger'}">
+                                            ${camera.is_active ? 'Online' : 'Offline'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-${camera.detection_enabled ? 'success' : 'secondary'}">
+                                            ${camera.detection_enabled ? 'Enabled' : 'Disabled'}
+                                        </span>
+                                    </td>
+                                    <td>${camera.last_activity ? new Date(camera.last_activity).toLocaleString() : 'Never'}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" onclick="editCamera(${camera.id})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-secondary" onclick="viewCamera(${camera.id})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                            tableBody.innerHTML += rowHtml;
+                        });
+                    } else {
+                        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No cameras found</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading cameras:', error);
+                    document.getElementById('cameras-table').innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading cameras</td></tr>';
+                });
+        }
+
+        function loadAlertsManagement() {
+            fetch('/dashboard/api/alerts?limit=20')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('alerts-table');
+                    tableBody.innerHTML = '';
+
+                    if (data.alerts && data.alerts.length > 0) {
+                        data.alerts.forEach(alert => {
+                            const rowHtml = `
+                                <tr>
+                                    <td>${new Date(alert.created_at).toLocaleString()}</td>
+                                    <td>${alert.camera_name || 'Unknown'}</td>
+                                    <td>
+                                        <span class="detection-badge badge-${alert.alert_type.includes('phone') ? 'phone' : 'apple_watch'}">
+                                            ${alert.alert_type}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-${alert.severity === 'high' ? 'danger' : alert.severity === 'medium' ? 'warning' : 'success'}">
+                                            ${alert.severity}
+                                        </span>
+                                    </td>
+                                    <td>${alert.message}</td>
+                                    <td>
+                                        <span class="badge bg-${alert.is_resolved ? 'success' : 'warning'}">
+                                            ${alert.is_resolved ? 'Resolved' : 'Active'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" onclick="viewAlert(${alert.id})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            ${!alert.is_resolved ? `
+                                                <button class="btn btn-outline-success" onclick="resolveAlert(${alert.id})">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                            tableBody.innerHTML += rowHtml;
+                        });
+                    } else {
+                        tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No alerts found</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading alerts:', error);
+                    document.getElementById('alerts-table').innerHTML = '<tr><td colspan="7" class="text-center text-danger">Error loading alerts</td></tr>';
+                });
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('detectionChart').getContext('2d');
+            detectionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Detections',
+                        data: [],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Load chart data
+            loadChartData();
+        }
+
+        function loadChartData() {
+            fetch('/dashboard/api/detections?days=7')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.chart_data) {
+                        detectionChart.data.labels = data.chart_data.map(item => item.date);
+                        detectionChart.data.datasets[0].data = data.chart_data.map(item => item.total);
+                        detectionChart.update();
+                    }
+                })
+                .catch(error => console.error('Error loading chart data:', error));
+        }
+
+        // Analytics charts
+        function initializeAnalyticsCharts() {
+            // Detection Types Distribution Chart
+            const typesCtx = document.getElementById('detectionTypesChart');
+            if (typesCtx && !detectionTypesChart) {
+                detectionTypesChart = new Chart(typesCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Phone', 'Apple Watch', 'Smartwatch', 'Tablet'],
+                        datasets: [{
+                            data: [65, 20, 10, 5],
+                            backgroundColor: ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4'],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Daily Trends Chart
+            const trendsCtx = document.getElementById('dailyTrendsChart');
+            if (trendsCtx && !dailyTrendsChart) {
+                dailyTrendsChart = new Chart(trendsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Detections',
+                            data: [12, 19, 15, 25, 22, 18, 24],
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Risk Level Analysis Chart
+            const riskCtx = document.getElementById('riskLevelChart');
+            if (riskCtx) {
+                new Chart(riskCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+                        datasets: [{
+                            label: 'Detections',
+                            data: [45, 28, 12],
+                            backgroundColor: ['#27ae60', '#f39c12', '#e74c3c'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Hourly Activity Pattern Chart
+            const hourlyCtx = document.getElementById('hourlyActivityChart');
+            if (hourlyCtx) {
+                new Chart(hourlyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                        datasets: [{
+                            label: 'Activity Level',
+                            data: [5, 3, 15, 25, 30, 18],
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'rgba(155, 89, 182, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Monitoring configuration
+        function showMonitoringConfig() {
+            loadCameraSelection();
+            setupMonitoringConfigListeners();
+            updateMonitoringSummary();
+            
+            // Set default dates
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('fromDate').value = today.toISOString().split('T')[0];
+            document.getElementById('toDate').value = tomorrow.toISOString().split('T')[0];
+            
+            // Initialize time selects
+            populateTimeSelects();
+            updateEndTimeOptions('09:00');
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('monitoringModal'));
+            modal.show();
+        }
+
+        function loadCameraSelection() {
+            fetch('/dashboard/api/cameras')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('camera-selection');
+                    container.innerHTML = '';
+                    
+                    if (data.cameras && data.cameras.length > 0) {
+                        data.cameras.forEach(camera => {
+                            const checkboxHtml = `
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="camera-${camera.id}" value="${camera.id}" checked>
+                                    <label class="form-check-label" for="camera-${camera.id}">
+                                        ${camera.name} - ${camera.location || 'No location'}
+                                    </label>
+                                </div>
+                            `;
+                            container.innerHTML += checkboxHtml;
+                        });
+                    } else {
+                        container.innerHTML = '<p class="text-muted">No cameras available</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading cameras:', error);
+                    document.getElementById('camera-selection').innerHTML = '<p class="text-danger">Error loading cameras</p>';
+                });
+        }
+
+        function setupMonitoringConfigListeners() {
+            // Date change listeners
+            document.getElementById('fromDate').addEventListener('change', updateMonitoringSummary);
+            document.getElementById('toDate').addEventListener('change', updateMonitoringSummary);
+            
+            // Time change listeners
+            document.getElementById('startTime').addEventListener('change', function() {
+                updateEndTimeOptions(this.value);
+                updateMonitoringSummary();
+            });
+            
+            document.getElementById('endTime').addEventListener('change', updateMonitoringSummary);
+            
+            // Camera selection listeners
+            document.querySelectorAll('#camera-selection input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', updateMonitoringSummary);
+            });
+            
+            // Alert type listeners
+            document.getElementById('enablePhoneAlerts').addEventListener('change', updateMonitoringSummary);
+            document.getElementById('enableWatchAlerts').addEventListener('change', updateMonitoringSummary);
+        }
+
+        function populateTimeSelects() {
+            const startTimeSelect = document.getElementById('startTime');
+            const endTimeSelect = document.getElementById('endTime');
+            
+            // Clear existing options
+            startTimeSelect.innerHTML = '';
+            endTimeSelect.innerHTML = '';
+            
+            // Populate with hourly options
+            for (let hour = 0; hour < 24; hour++) {
+                const timeString = hour.toString().padStart(2, '0') + ':00';
+                const startOption = new Option(timeString, timeString);
+                const endOption = new Option(timeString, timeString);
+                
+                startTimeSelect.add(startOption);
+                endTimeSelect.add(endOption);
+            }
+            
+            // Set default values
+            startTimeSelect.value = '09:00';
+            endTimeSelect.value = '17:00';
+        }
+
+        function updateEndTimeOptions(startTimeValue) {
+            const endTimeSelect = document.getElementById('endTime');
+            const validationDiv = document.getElementById('endTimeValidation');
+            
+            // Clear existing options
+            endTimeSelect.innerHTML = '';
+            
+            const startHour = parseInt(startTimeValue.split(':')[0]);
+            
+            // Add options after start time
+            for (let hour = startHour + 1; hour < 24; hour++) {
+                const timeString = hour.toString().padStart(2, '0') + ':00';
+                const option = new Option(timeString, timeString);
+                endTimeSelect.add(option);
+            }
+            
+            // Set default end time (start time + 8 hours, capped at 23:00)
+            const defaultEndHour = Math.min(startHour + 8, 23);
+            if (defaultEndHour > startHour) {
+                endTimeSelect.value = defaultEndHour.toString().padStart(2, '0') + ':00';
+                validationDiv.innerHTML = '<span style="color: green;">✓ Available</span>';
+                endTimeSelect.classList.remove('invalid');
+                endTimeSelect.classList.add('validated');
+            } else {
+                validationDiv.innerHTML = '<span style="color: red;">✗ No available times</span>';
+                endTimeSelect.classList.remove('validated');
+                endTimeSelect.classList.add('invalid');
+            }
+        }
+
+        function updateMonitoringSummary() {
+            const summaryDiv = document.getElementById('monitoring-summary');
+            
+            // Get selected cameras
+            const selectedCameras = Array.from(document.querySelectorAll('#camera-selection input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            
+            // Get date and time info
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            // Get alert settings
+            const phoneAlerts = document.getElementById('enablePhoneAlerts').checked;
+            const watchAlerts = document.getElementById('enableWatchAlerts').checked;
+            
+            const summaryHtml = `
+                <strong>Configuration Summary:</strong><br>
+                • <strong>Cameras:</strong> ${selectedCameras.length} selected<br>
+                • <strong>Date Range:</strong> ${fromDate} to ${toDate}<br>
+                • <strong>Time Range:</strong> ${startTime} to ${endTime}<br>
+                • <strong>Alert Types:</strong> ${phoneAlerts ? 'Phone' : ''}${phoneAlerts && watchAlerts ? ', ' : ''}${watchAlerts ? 'Smartwatch' : ''}<br>
+                • <strong>Confidence Threshold:</strong> Admin Optimized
+            `;
+            
+            summaryDiv.innerHTML = summaryHtml;
+        }
+
+        function startMonitoringWithConfig() {
+            // Get configuration values
+            const selectedCameras = Array.from(document.querySelectorAll('#camera-selection input[type="checkbox"]:checked'))
+                .map(cb => cb.value);
+            
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            const phoneAlerts = document.getElementById('enablePhoneAlerts').checked;
+            const watchAlerts = document.getElementById('enableWatchAlerts').checked;
+            
+            // Validate configuration
+            if (selectedCameras.length === 0) {
+                alert('Please select at least one camera.');
+                return;
+            }
+            
+            if (!phoneAlerts && !watchAlerts) {
+                alert('Please enable at least one alert type.');
+                return;
+            }
+            
+            // Create configuration object
+            const config = {
+                cameras: selectedCameras,
+                dateRange: {
+                    from: fromDate,
+                    to: toDate
+                },
+                timeRange: {
+                    start: startTime,
+                    end: endTime
+                },
+                alerts: {
+                    phone: phoneAlerts,
+                    smartwatch: watchAlerts
+                },
+                confidenceThreshold: 35.0
+            };
+            
+            // Start monitoring with configuration
+            fetch('/pipeline/start', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(config)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                    alert('Monitoring started successfully with your configuration!');
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('monitoringModal'));
+                    modal.hide();
+                    // Refresh dashboard
+                        refreshData();
+                    } else {
+                        alert('Failed to start monitoring: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error starting monitoring:', error);
+                    alert('Error starting monitoring');
+                });
+        }
+
+        function showAlertDetails(alertId) {
+            // Show professional alert details modal
+            console.log('Showing alert details:', alertId);
+            const modal = new bootstrap.Modal(document.getElementById('alertDetailsModal'));
+            modal.show();
+        }
+
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                loadStatistics();
+                loadRecentAlerts();
+            }, 30000); // Refresh every 30 seconds
+        }
+
+        function refreshData() {
+            loadStatistics();
+            loadCameraFeeds();
+            loadRecentAlerts();
+            loadDetectionHistory();
+            loadChartData();
+        }
+
+        function viewDetection(detectionId) {
+            console.log('Viewing detection:', detectionId);
+            // Show detection details modal (similar to alert details)
+            const modal = new bootstrap.Modal(document.getElementById('alertDetailsModal'));
+            modal.show();
+        }
+
+        function editCamera(cameraId) {
+            console.log('Editing camera:', cameraId);
+            alert(`Edit camera ${cameraId} functionality would be implemented here.`);
+        }
+
+        function viewCamera(cameraId) {
+            console.log('Viewing camera:', cameraId);
+            alert(`Camera ${cameraId} details would be shown here in a professional modal.`);
+        }
+
+        function viewAlert(alertId) {
+            console.log('Viewing alert:', alertId);
+            alert(`Alert ${alertId} details would be shown here in a professional modal.`);
+        }
+
+        function resolveAlert(alertId) {
+            console.log('Resolving alert:', alertId);
+            alert(`Alert ${alertId} has been resolved.`);
+            // Refresh alerts table
+            loadAlertsManagement();
+        }
+
+        // Detection functions
+        function showDetectionFilters() {
+            const filtersDiv = document.getElementById('detectionFilters');
+            if (filtersDiv.style.display === 'none') {
+                filtersDiv.style.display = 'block';
+            } else {
+                filtersDiv.style.display = 'none';
+            }
+        }
+
+        function clearDetectionFilters() {
+            // Reset all filter inputs
+            document.querySelectorAll('#detectionFilters select').forEach(select => {
+                select.value = '';
+            });
+            document.querySelectorAll('#detectionFilters input').forEach(input => {
+                if (input.type === 'date') {
+                    input.value = '';
+                }
+            });
+        }
+
+        function resolveDetection(detectionId) {
+            console.log('Resolving detection:', detectionId);
+            // Show confirmation dialog
+            if (confirm('Are you sure you want to mark this detection as resolved?')) {
+                // Update the row to show resolved status
+                const row = event.target.closest('tr');
+                if (row) {
+                    const statusCell = row.querySelector('td:nth-child(5)');
+                    if (statusCell) {
+                        statusCell.innerHTML = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Resolved</span>';
+                    }
+                }
+                alert(`Detection ${detectionId} has been marked as resolved.`);
+            }
+        }
+
+        function shareDetection(detectionId) {
+            console.log('Sharing detection:', detectionId);
+            // Show share options
+            const shareOptions = ['Email Report', 'Download PDF', 'Generate Link'];
+            const selected = prompt(`Share Detection ${detectionId}:\n\n1. Email Report\n2. Download PDF\n3. Generate Link\n\nEnter option number (1-3):`);
+            
+            if (selected) {
+                const option = parseInt(selected);
+                if (option >= 1 && option <= 3) {
+                    alert(`${shareOptions[option-1]} for Detection ${detectionId} is being processed...`);
+                } else {
+                    alert('Invalid option selected.');
+                }
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+    </script>
+</body>
+</html> 

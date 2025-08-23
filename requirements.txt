@@ -1,0 +1,52 @@
+# Core AI/ML Dependencies
+ultralytics>=8.0.0          # YOLO models and inference
+torch>=2.0.0                # PyTorch for deep learning
+torchvision>=0.15.0         # Computer vision utilities
+opencv-python>=4.8.0        # Image processing and computer vision
+numpy>=1.24.0               # Numerical computing
+Pillow>=10.0.0              # Image handling
+
+# Web Framework & API
+fastapi>=0.100.0            # High-performance web framework
+uvicorn[standard]>=0.23.0   # ASGI server
+pydantic>=2.0.0             # Data validation and settings
+
+# Database & ORM
+sqlalchemy>=2.0.0           # Database ORM
+alembic>=1.11.0             # Database migrations
+psycopg2-binary>=2.9.0      # PostgreSQL adapter
+
+# Authentication & Security
+python-jose[cryptography]>=3.3.0  # JWT handling
+passlib[bcrypt]>=1.7.4      # Password hashing
+python-multipart>=0.0.6     # Form data handling
+
+# Real-time & Async
+redis>=4.6.0                # Caching and message broker
+celery>=5.3.0               # Task queue for background jobs
+
+# Monitoring & Logging
+structlog>=23.1.0            # Structured logging
+prometheus-client>=0.17.0    # Metrics collection
+
+# Development & Testing
+pytest>=7.4.0               # Testing framework
+pytest-asyncio>=0.21.0      # Async testing support
+httpx>=0.24.0               # HTTP client for testing
+black>=23.7.0                # Code formatting
+flake8>=6.0.0                # Linting
+mypy>=1.5.0                  # Type checking
+
+# Documentation
+mkdocs>=1.5.0                # Documentation generator
+mkdocs-material>=9.2.0       # Material theme for docs
+
+# Utilities
+python-dotenv>=1.0.0         # Environment variable management
+click>=8.1.0                 # Command line interface
+rich>=13.4.0                 # Rich terminal output
+tqdm>=4.65.0                 # Progress bars
+
+# Production
+gunicorn>=21.2.0             # WSGI server for production
+supervisor>=4.2.0            # Process management 

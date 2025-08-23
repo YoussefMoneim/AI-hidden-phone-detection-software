@@ -1,0 +1,1 @@
+# Config package for AI Camera Detection System 

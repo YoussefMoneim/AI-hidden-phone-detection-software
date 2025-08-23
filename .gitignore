@@ -1,0 +1,117 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment Variables
+.env
+.env.local
+.env.production
+.env.staging
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+ai_detection.db
+
+# AI Models (too large for GitHub)
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.h5
+models/
+bestreal1500.pt
+world_class_phone_detection.pt
+kaggle_best_model.pt
+yolo11s.pt
+yolov8n.pt
+yolov8m.pt
+yolov8s.pt
+
+# Detection Images & Results (sensitive/too large)
+detection_images/
+quick_comparison_results/
+model_comparison_results/
+test_result_*.jpg
+test_phone*.jpg
+test_phone*.mp4
+
+# Data Files (too large)
+*.zip
+my_phone_dataset.zip
+kaggle_iphone_dataset.zip
+labelImg.zip
+
+# Logs
+logs/
+*.log
+
+# Backup Files
+*.backup
+*_backup_*
+dashboard_backup_*.html
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary Files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# SSL Certificates
+ssl/
+*.pem
+*.key
+*.crt
+
+# Production Files
+production.env
+examguard.service
+setup_free_production.sh
+
+# Test Results
+test_*.py
+test_*.mp4
+test_*.jpg 
