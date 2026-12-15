@@ -1,14 +1,14 @@
 # Phone detection under occlusion
 
+**[Open the interactive comparison](https://youssefmoneim.github.io/AI-hidden-phone-detection-software/)** · [Error analysis and future work](evaluation/REPORT.md) · [Scoring code](evaluation/score.py) · [All 990 threshold results](evaluation/thresholds.csv)
+
 I wanted to know how much of a phone needs to be visible before a detector can reliably locate it. I tested ten YOLO checkpoints on the same 50 photos. My retrained model found **10 of 10 phones on desks, 3 of 10 partly covered phones, and none of the 10 edge-only examples**. It also flagged 9 of 10 photos without a phone.
 
 **Decision:** I finished this as a computer vision evaluation project. The results do not justify automated proctoring or disciplinary decisions. A detection cannot establish intent or misconduct.
 
-[Error analysis and future work](evaluation/REPORT.md) · [Interactive comparison file](docs/index.html) · [Scoring code](evaluation/score.py) · [All 990 threshold results](evaluation/thresholds.csv)
-
 ## Try the comparison
 
-Download `docs/index.html` and open it in a browser. Select two checkpoints, then move the confidence slider. Each position represents the same photo in both panels. Try **0.50** and watch what happens to both missed phones and false alerts.
+[Launch the demo](https://youssefmoneim.github.io/AI-hidden-phone-detection-software/) or download [the standalone HTML file](docs/index.html) to run it offline. Select two checkpoints, then move the confidence slider. Each position represents the same photo in both panels. Try **0.50** and watch what happens to both missed phones and false alerts.
 
 The page recalculates scores from saved predictions. It runs offline without a camera, account, model download or API key. It is not live inference.
 
