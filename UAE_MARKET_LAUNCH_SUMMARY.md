@@ -1,3 +1,5 @@
+> **Historical design note.** The [final error analysis](evaluation/REPORT.md) supersedes the performance and deployment claims below. This prototype is not validated for operational use.
+
 # 🇦🇪 UAE Market Launch - Complete Strategy Package
 ## ExamGuard AI - Academic Integrity Solution
 

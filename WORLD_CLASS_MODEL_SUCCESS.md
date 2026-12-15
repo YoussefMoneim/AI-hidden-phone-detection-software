@@ -1,3 +1,5 @@
+> **Historical design note.** The [final error analysis](evaluation/REPORT.md) supersedes the performance and deployment claims below. This prototype is not validated for operational use.
+
 # 🏆 WORLD-CLASS MODEL ACHIEVEMENT
 ## 99.5% mAP50 - Professional Excellence Achieved!
 
